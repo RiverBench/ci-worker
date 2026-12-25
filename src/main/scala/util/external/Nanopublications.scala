@@ -14,6 +14,11 @@ import java.util.Base64
 import scala.concurrent.{ExecutionContext, Future}
 
 object Nanopublications:
+  // Nanopub Registry instances: https://github.com/knowledgepixels/nanopub-registry
+  private val registries = Seq(
+    "https://registry.knowledgepixels.com/np/",
+    "https://registry.petapico.org/np/",
+  )
   private val mediaTrig = MediaRange(MediaType.applicationWithOpenCharset("trig"))
   private val workingCache = collection.concurrent.TrieMap.empty[String, Dataset]
   private val usedUris = collection.concurrent.TrieMap.empty[String, String]
@@ -65,9 +70,23 @@ object Nanopublications:
   private def fileNameToUri(fileName: String): String =
     new String(Base64.getUrlDecoder.decode(fileName.stripSuffix(".trig")))
 
+  /**
+   * Fetch a nanopublication from the first registry that responds correctly.
+   * @param uri URI of the nanopublication, ending with its artifact code (RA...)
+   */
   private def fetchNanopublication(uri: String)(using as: ActorSystem[?]): Future[Dataset] =
     given ExecutionContext = as.executionContext
-    HttpHelper.getWithFollowRedirects(uri, accept = Some(mediaTrig)) flatMap { response =>
+    val artifactCode = uri.split("[/#.]").last
+    registries.tail.foldLeft(fetchFromUrl(registries.head + artifactCode)) { (result, registry) =>
+      result.recoverWith { case e =>
+        println(s"Failed to fetch nanopublication $uri, trying $registry: $e")
+        fetchFromUrl(registry + artifactCode)
+      }
+    }
+
+  private def fetchFromUrl(url: String)(using as: ActorSystem[?]): Future[Dataset] =
+    given ExecutionContext = as.executionContext
+    HttpHelper.getWithFollowRedirects(url, accept = Some(mediaTrig)) flatMap { response =>
       if response.status.isSuccess then
         response.entity.contentType.mediaType.subType match
           case "trig" =>
@@ -79,5 +98,5 @@ object Nanopublications:
             RuntimeException(f"Expected application/trig, got ${response.entity.contentType.mediaType}")
           )
       else
-        Future.failed(RuntimeException(f"Failed to fetch nanopub for $uri: ${response.status}"))
+        Future.failed(RuntimeException(f"Failed to fetch nanopub from $url: ${response.status}"))
     }

@@ -9,9 +9,9 @@ import scala.util.Using
 
 object NanopublicationSparql:
   private val endpoints = Seq(
-    "https://virtuoso.nps.knowledgepixels.com/sparql",
-    "http://130.60.24.146:7883/sparql",
-    "https://virtuoso.services.np.trustyuri.net/sparql",
+    // Nanopub Query instances: https://github.com/knowledgepixels/nanopub-query
+    "https://query.knowledgepixels.com/repo/full",
+    "https://query.petapico.org/repo/full",
   )
   private var preferredEndpoint = (0, endpoints.head)
   private val baseQueryString = 
@@ -30,13 +30,10 @@ object NanopublicationSparql:
       } catch {
         case e: Exception =>
           println(s"Failed to fetch nanopublication URIs from ${preferredEndpoint._2}: $e")
-          try {
-            cycleNextEndpoint()
-          } catch {
-            case e: Exception =>
-              println(s"Failed to fetch nanopublication URIs from all endpoints: $e")
-              done = true
-          }
+          nanopubs.clear()
+          // Throws if there are no more endpoints to try. We don't want to continue in this case, as
+          // this would result in a release without any benchmark results.
+          cycleNextEndpoint()
       }
     nanopubs.toSeq
 
