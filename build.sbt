@@ -1,17 +1,14 @@
 ThisBuild / version := "0.1.0-SNAPSHOT"
 ThisBuild / scalaVersion := "3.9.0"
 
-resolvers +=
-  "Sonatype Central Snapshots" at "https://central.sonatype.com/repository/maven-snapshots/"
-
-lazy val circeV = "0.14.15"
-lazy val jellyV = "3.7.3+85-45406b30-SNAPSHOT"
-lazy val jenaV = "6.2.0"
-lazy val pekkoV = "1.6.0"
-lazy val pekkoHttpV = "1.3.0"
-lazy val pekkoConnV = "1.3.0"
+lazy val circeV = "0.14.17"
+lazy val jellyV = "4.1.0"
+lazy val jenaV = "6.3.0"
+lazy val pekkoV = "2.1.0"
+lazy val pekkoHttpV = "2.0.1"
+lazy val pekkoConnV = "2.0.0"
 lazy val rdf4jV = "6.1.0"
-lazy val icu4jV = "78.3"
+lazy val icu4jV = "79.1"
 
 lazy val root = (project in file("."))
   .settings(
@@ -20,7 +17,7 @@ lazy val root = (project in file("."))
 
     // Scala 3 or not Scala at all
     libraryDependencies ++= Seq(
-      "com.google.guava" % "guava" % "33.6.0-jre",
+      "com.google.guava" % "guava" % "33.8.0-jre",
       "com.ibm.icu" % "icu4j" % icu4jV,
       "eu.neverblink.jelly" %% "jelly-pekko-stream" % jellyV,
       "eu.neverblink.jelly" % "jelly-jena" % jellyV,
@@ -40,7 +37,7 @@ lazy val root = (project in file("."))
       "org.eclipse.rdf4j" % "rdf4j-model" % rdf4jV,
       "org.eclipse.rdf4j" % "rdf4j-rio-turtle" % rdf4jV,
       "org.eclipse.rdf4j" % "rdf4j-rio-trig" % rdf4jV,
-      "org.apache.datasketches" % "datasketches-java" % "9.0.0",
+      "org.apache.datasketches" % "datasketches-java" % "9.1.0",
     ),
 
     // Discard module-info.class files
