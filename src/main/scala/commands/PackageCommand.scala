@@ -373,7 +373,7 @@ object PackageCommand extends Command:
     // RDF Messages version announcement
     // https://w3c-cg.github.io/rsp/spec/messages#version-announcement
     val versionAnnouncement = ByteString(
-      if metadata.conformance.usesRdfStar then "VERSION \"1.2-messages\"\n"
+      if metadata.conformance.usesTripleTerms then "VERSION \"1.2-messages\"\n"
       else "VERSION \"1.1-messages\"\n"
     )
     val sinks = packages.map { case (size, name) =>
@@ -411,7 +411,7 @@ object PackageCommand extends Command:
     val jOpt = if jelly12 then
       JellyOptions.BIG_STRICT.clone()
         .setRdfVersion(
-          if metadata.conformance.usesRdfStar then RdfVersion.RDF_VERSION_1_2 else RdfVersion.RDF_VERSION_1_1
+          if metadata.conformance.usesTripleTerms then RdfVersion.RDF_VERSION_1_2 else RdfVersion.RDF_VERSION_1_1
         )
     else
       JellyOptions.BIG_STRICT.clone()
@@ -419,7 +419,7 @@ object PackageCommand extends Command:
         .setGeneralizedStatements(
           metadata.conformance.usesGeneralizedTriples || metadata.conformance.usesGeneralizedRdfDatasets
         )
-        .setRdfStar(metadata.conformance.usesRdfStar)
+        .setRdfStar(metadata.conformance.usesTripleTerms)
         // Add RDF-STaX stream type (logical stream type in RDF-STaX)
         .setLogicalType(LogicalStreamTypeUtils.fromOntologyIri(
           metadata.streamTypes.find(!_.isFlat).get.iri
@@ -495,12 +495,12 @@ object PackageCommand extends Command:
         return Some(s"The dataset contains a generalized triple, " +
           s"but the metadata does not declare the use of generalized triples.")
 
-    if !metadata.conformance.usesRdfStar then
-      val rdfStar = ds.find().asScala
+    if !metadata.conformance.usesTripleTerms then
+      val tripleTerms = ds.find().asScala
         .flatMap(q => q.getGraph :: q.getSubject :: q.getPredicate :: q.getObject :: Nil)
         .exists(_.isTripleTerm)
-      if rdfStar then
-        return Some(s"The dataset contains an RDF-star node, " +
-          s"but the metadata does not declare the use of RDF-star.")
+      if tripleTerms then
+        return Some(s"The dataset contains a triple term, " +
+          s"but the metadata does not declare the use of triple terms.")
 
     None

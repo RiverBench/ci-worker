@@ -135,7 +135,7 @@ object PackageMainCommand extends Command:
     sb.append("Dataset | <abbr title=\"Stream type\">El. type</abbr> | " +
       "<abbr title=\"Stream element count\">Element count</abbr> | " +
       "<abbr title=\"Statement (triple or quad) count\">Statement count</abbr> | " +
-      "<abbr title=\"Does the dataset use RDF-star?\">RDF-star</abbr>\n")
+      "<abbr title=\"Does the dataset use RDF 1.2 triple terms?\">Triple terms</abbr>\n")
     sb.append("--- | --- | --: | --: | :-:\n")
 
     for (name, model) <- datasetCollection.datasets.toSeq.sortBy(_._1) do
@@ -147,7 +147,7 @@ object PackageMainCommand extends Command:
       sb.append(f"${MarkdownUtil.formatInt(mi.elementCount.toString)} | ")
       sb.append(f"${MarkdownUtil.formatInt(mi.statementCount.getOrElse(0L).toString)}")
       for b <- Seq(
-        mi.conformance.usesRdfStar,
+        mi.conformance.usesTripleTerms,
         // No datasets using this...
 //        mi.conformance.usesGeneralizedTriples,
 //        mi.conformance.usesGeneralizedRdfDatasets,
@@ -218,7 +218,7 @@ object PackageMainCommand extends Command:
     sb.append("--- | --- | --- | --- | ---\n")
     for (npUrl, profileOption, taskOption, dateOption) <- benchmarks do
       val profile = profileOption
-        .map(p => f"[${p.id}](${PurlMaker.profile(p.id, version)}) (${p.version})")
+        .map(p => f"[${p.id}](${PurlMaker.profile(PurlMaker.currentProfileId(p.id), version)}) (${p.version})")
         .getOrElse("_Unknown_")
       val task = taskOption
         .map(t => f"[${t.id}](${PurlMaker.task(t.id, version)}) (${t.version})")

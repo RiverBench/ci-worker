@@ -27,13 +27,12 @@ case class MetadataInfo(
   def checkConsistency(): Seq[String] =
     val c = conformance
     val errors = Seq.newBuilder[String]
-    if c.conformsToRdf11 && (c.usesGeneralizedRdfDatasets || c.usesGeneralizedTriples || c.usesRdfStar) then
+    if c.conformsToRdf11 && (c.usesGeneralizedRdfDatasets || c.usesGeneralizedTriples || c.usesTripleTerms) then
       errors += "Dataset conforms to RDF1.1, but also uses a non-standard feature"
-    if !c.conformsToRdf11 && c.conformsToRdfStarDraft_20211217 && !c.usesRdfStar then
-      errors += "Dataset does not use RDF-star and does not conform to RDF1.1, " +
-        "but conforms to RDF-star draft 2021-12-17"
-    if c.conformsToRdf11 && !c.conformsToRdfStarDraft_20211217 then
-      errors += "Dataset conforms to RDF1.1, but not to RDF-star draft 2021-12-17, which is a superset of RDF1.1"
+    if !c.conformsToRdf11 && c.conformsToRdf12 && !c.usesTripleTerms then
+      errors += "Dataset does not use triple terms and does not conform to RDF 1.1, but conforms to RDF 1.2"
+    if c.conformsToRdf11 && !c.conformsToRdf12 then
+      errors += "Dataset conforms to RDF 1.1, but not to RDF 1.2, which is a superset of RDF 1.1"
     if c.usesGeneralizedRdfDatasets && streamTypes.exists(_.elementType == ElementType.Triple) then
       errors += "Dataset uses generalized RDF datasets, but is a triple stream"
     if elementCount <= 0 then
@@ -105,9 +104,9 @@ case class MetadataInfo(
 
     distRes.addLiteral(RdfUtil.hasStreamElementCount, size)
 
-case class ConformanceInfo(conformsToRdf11: Boolean = false, conformsToRdfStarDraft_20211217: Boolean = false,
+case class ConformanceInfo(conformsToRdf11: Boolean = false, conformsToRdf12: Boolean = false,
                            usesGeneralizedRdfDatasets: Boolean = false, usesGeneralizedTriples: Boolean = false,
-                           usesRdfStar: Boolean = false)
+                           usesTripleTerms: Boolean = false)
 
 object MetadataReader:
   /**
@@ -121,9 +120,11 @@ object MetadataReader:
     fromModel(model)
 
   def fromModel(model: Model): MetadataInfo =
-    def getBool(prop: String): Boolean =
-      model.listObjectsOfProperty(model.createProperty(RdfUtil.pRb + prop))
-        .asScala.toSeq.head.asLiteral.getBoolean
+    // Takes the value of the first property that is present
+    def getBool(props: String*): Boolean =
+      props.iterator
+        .flatMap(prop => model.listObjectsOfProperty(model.createProperty(RdfUtil.pRb + prop)).asScala)
+        .next().asLiteral.getBoolean
 
     val dataset = model.listSubjectsWithProperty(RDF.`type`, RdfUtil.Dataset).next.asResource
     val types = dataset.listProperties(RdfUtil.staxHasStreamTypeUsage).asScala
@@ -153,10 +154,11 @@ object MetadataReader:
         .asScala.toSeq.headOption.map(SubjectNodeShape.fromElementSplit).getOrElse(Seq()),
       conformance = ConformanceInfo(
         conformsToRdf11 = getBool("conformsToRdf11"),
-        conformsToRdfStarDraft_20211217 = getBool("conformsToRdfStarDraft_20211217"),
+        // Datasets released before RiverBench 3.0.0 only have the RDF-star properties
+        conformsToRdf12 = getBool("conformsToRdf12", "conformsToRdfStarDraft_20211217"),
         usesGeneralizedRdfDatasets = getBool("usesGeneralizedRdfDatasets"),
         usesGeneralizedTriples = getBool("usesGeneralizedTriples"),
-        usesRdfStar = getBool("usesRdfStar"),
+        usesTripleTerms = getBool("usesTripleTerms", "usesRdfStar"),
       ),
       datasetRes = dataset,
       model = model,

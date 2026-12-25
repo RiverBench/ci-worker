@@ -117,7 +117,7 @@ object CategoryDocGenCommand extends Command:
         |## Benchmark profiles
         |
         |Profiles in RiverBench group datasets that share common technical characteristics.
-        |For example, whether the datasets consist of triples or quads, if they use RDF-star, etc.
+        |For example, whether the datasets consist of triples or quads, if they use RDF 1.2 triple terms, etc.
         |The profiles are intended to be used in benchmarks to compare the performance of different systems on a well-defined collection of datasets.
         |
         |See the **[quick start guide](../../documentation/using.md)** for more information on how to use the profiles, tasks, and datasets.
@@ -380,7 +380,7 @@ object CategoryDocGenCommand extends Command:
       f"[$text](${Constants.taxonomyDocBaseLink}$name-stream)"
 
     val sb = new StringBuilder()
-    sb.append("Profile | Stream type | RDF-star | Non-standard extensions\n")
+    sb.append("Profile | Stream type | RDF 1.2 | Non-standard extensions\n")
     sb.append("--- | --- | :-: | :-:\n")
     for pName <- profileCollection.profiles.keys.toSeq.sorted do
       val nameSplit = pName.split('-')
@@ -398,7 +398,7 @@ object CategoryDocGenCommand extends Command:
           case ("stream", "subject") => taxoLink("subject graph", "rdf-subject-graph")
           case _ => taxoLink("graph", "rdf-graph")
       )
-      for restriction <- Seq("rdfstar", "nonstandard") do
+      for restriction <- Seq("rdf12", "nonstandard") do
         sb.append(" | ")
         sb.append(
           if pName.contains(restriction) then ":material-check:"
