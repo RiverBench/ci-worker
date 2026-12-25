@@ -36,6 +36,14 @@ object PurlMaker:
     if version == "dev" then AppConfig.CiWorker.rbRootUrl
     else f"${AppConfig.CiWorker.rbRootUrl}v/$version"
   
+  /**
+   * The *-rdfstar profiles were renamed to *-rdf12 in RiverBench 3.0.0.
+   * @param id profile ID from any version of RiverBench
+   * @return profile ID used in the current version
+   */
+  def currentProfileId(id: String): String =
+    if id.endsWith("-rdfstar") then id.stripSuffix("-rdfstar") + "-rdf12" else id
+
   private inline def inner(id: String, version: String, kind: String, subpage: Option[String]): String =
     val s = f"${AppConfig.CiWorker.rbRootUrl}v/$version/$kind/$id"
     subpage.fold(s)(sp => s"$s/$sp")
